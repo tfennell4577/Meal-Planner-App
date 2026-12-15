@@ -14,6 +14,18 @@ CALORIE_ADJUSTMENT = {
     3: 300
 }
 
+MACRO_PERCENTAGES = {
+    "carbohydrates": 0.45,
+    "fats": 0.25,
+    "protein": 0.3
+}
+
+CALORIES_PER_GRAM = {
+    "carbohydrates": 4,
+    "fats": 9,
+    "protein": 4
+}
+
 class User:
     def __init__(self, age, sex, height_cm, weight_kg, activity_level, goal):
         self.age = age
@@ -24,7 +36,7 @@ class User:
         self.goal = goal
 
     def calculate_bmr(self):
-        bmr = (10 * self.weight) + (6.25 * self.height) - (5 * self.age)
+        bmr = (10 * self.weight_kg) + (6.25 * self.height_cm) - (5 * self.age)
 
         if self.sex == "M":
             return bmr + 5
@@ -52,6 +64,15 @@ class User:
             return target
         else:
             raise ValueError("Error: Invalid fitness goal.")
+
+    def calculate_macros(self):
+        target_calories = self.calculate_target_calories()
+     
+        return {
+            nutrient: target_calories * percentage / CALORIES_PER_GRAM[nutrient] 
+            for nutrient, percentage in MACRO_PERCENTAGES.items()
+        }
+
 
 def get_valid_number(prompt, data_type):
     while True:
@@ -124,7 +145,11 @@ if __name__ == "__main__":
     test_person = User(*user_info())
     test_bmr = test_person.calculate_bmr()
     test_tdee = test_person.calculate_tdee()
-    test_calorie_target = test_person.calculate_target_calories()
+    test_target_calories = test_person.calculate_target_calories()
+    test_macros = test_person.calculate_macros()
     print(f"\nYour Basal Metabolic Rate (BMR) is {test_bmr:.2f} calories a day.")
     print(f"Your Total Daily Energy Expenditure (TDEE) is {test_tdee:.2f} calories a day.")
-    print(f"Your daily calorie target is {test_calorie_target:.2f} calories a day.")
+    print(f"Your daily calorie target is {test_target_calories:.2f} calories a day.")
+    print("\nYour daily macronutrients targets are:")
+    for nutrient, amount in test_macros.items():
+        print(f"{nutrient.capitalize()}: {amount:.2f}g")
