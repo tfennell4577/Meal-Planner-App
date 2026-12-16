@@ -15,16 +15,19 @@ CALORIE_ADJUSTMENT = {
 }
 
 MACRO_PERCENTAGES = {
-    "carbohydrates": 0.45,
-    "fats": 0.25,
+    "carbs": 0.45,
+    "fat": 0.25,
     "protein": 0.3
 }
 
 CALORIES_PER_GRAM = {
-    "carbohydrates": 4,
-    "fats": 9,
+    "carbs": 4,
+    "fat": 9,
     "protein": 4
 }
+
+PROTEIN_PER_KG = 1.6
+FAT_PERCENTAGE = 0.25
 
 class User:
     def __init__(self, age, sex, height_cm, weight_kg, activity_level, goal):
@@ -71,6 +74,25 @@ class User:
         return {
             nutrient: target_calories * percentage / CALORIES_PER_GRAM[nutrient] 
             for nutrient, percentage in MACRO_PERCENTAGES.items()
+        }
+
+    def calculate_personalized_macros(self):
+        target_calories = self.calculate_target_calories()
+        fat = target_calories * FAT_PERCENTAGE / CALORIES_PER_GRAM["fat"]
+        protein = self.weight_kg * PROTEIN_PER_KG
+        
+        remaining_calories = target_calories - (
+            protein * CALORIES_PER_GRAM["protein"] + fat * CALORIES_PER_GRAM["fat"]
+        )
+        if remaining_calories < 0:
+            raise ValueError("Error: Protein and fat exceed the daily calorie target.")
+
+        carbs = remaining_calories / CALORIES_PER_GRAM["carbs"]
+
+        return {
+            "carbs": carbs,
+            "fat": fat,
+            "protein": protein
         }
 
 
@@ -129,6 +151,21 @@ def get_valid_goal():
         except ValueError:
             print("Please enter a valid number.\n")
 
+def get_valid_macro_method():
+    while True:
+        print("Select your macro calculation method:\n")
+        print("1. Percentage-based")
+        print("2. Body weight-based")
+
+        try:
+            macro_calculation_method = int(input("Enter the number that corresponds with your choice: "))
+            if macro_calculation_method not in range(1, 3):
+                print("Please enter a valid number.\n")
+                continue
+            return macro_calculation_method
+        except ValueError:
+            print("Please enter a valid number.\n")
+
 def user_info():
     age = get_valid_number("How old are you? ", int) 
     sex = get_valid_sex()
@@ -146,7 +183,13 @@ if __name__ == "__main__":
     test_bmr = test_person.calculate_bmr()
     test_tdee = test_person.calculate_tdee()
     test_target_calories = test_person.calculate_target_calories()
-    test_macros = test_person.calculate_macros()
+
+    macro_method = get_valid_macro_method()
+    if macro_method == 1:
+        test_macros = test_person.calculate_macros()
+    else:
+        test_macros = test_person.calculate_personalized_macros()
+
     print(f"\nYour Basal Metabolic Rate (BMR) is {test_bmr:.2f} calories a day.")
     print(f"Your Total Daily Energy Expenditure (TDEE) is {test_tdee:.2f} calories a day.")
     print(f"Your daily calorie target is {test_target_calories:.2f} calories a day.")
