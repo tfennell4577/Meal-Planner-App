@@ -1,15 +1,18 @@
 import math
 
-VALID_CHOICE_QUESTIONS = {
-    "activity": "How active are you?",
-    "goal": "What is your fitness goal?",
-    "macro method": "Select your macro calculation method:"
-}
-
-VALID_CHOICE_PROMPTS = {
-    "activity": "Enter the number that corresponds with your activity level: ",
-    "goal": "Enter the number that corresponds with your fitness goal: ",
-    "macro method": "Enter the number that corresponds with your choice: "
+VALID_CHOICE_DATA = {
+    "activity": {
+        "question": "How active are you?",
+        "prompt": "Enter the number that corresponds with your activity level: "
+    },
+    "goal": {
+        "question": "What is your fitness goal?",
+        "prompt": "Enter the number that corresponds with your activity level: "
+    },
+    "macro method": {
+        "question": "Select your macro calculation method:",
+        "prompt": "Enter the number that corresponds with your choice: "
+    }
 }
 
 ACTIVITY_LEVELS = {
@@ -36,20 +39,23 @@ ACTIVITY_LEVELS = {
 }
 
 GOAL_CHOICES = {
-    1: "Lose weight",
-    2: "Maintain weight",
-    3: "Gain weight (Lean bulk)\n"
+    1: {
+        "label": "Lose weight",
+        "adjustment": -300
+    },
+    2: {
+        "label": "Maintain weight",
+        "adjustment": -300
+    },
+    3: {
+        "label": "Gain weight (Lean bulk)\n",
+        "adjustment": -300
+    }
 }
 
 MACRO_METHOD_CHOICES = {
     1: "Percentage-based",
     2: "Body weight-based"
-}
-
-CALORIE_ADJUSTMENTS = {
-    1: -300,
-    2: 0,
-    3: 300
 }
 
 MACRO_PERCENTAGES = {
@@ -90,10 +96,10 @@ class User:
         if not math.isfinite(self.weight_kg) or self.weight_kg <= 0:
             raise ValueError("Error: Invalid weight\n")
 
-        if self.activity_level not in ACTIVITY_LEVELS:
+        if type(self.activity_level) is not int or self.activity_level not in ACTIVITY_LEVELS:
             raise ValueError("Error: Invalid activity level.\n")
 
-        if self.goal not in CALORIE_ADJUSTMENTS:
+        if self.goal not in GOAL_CHOICES:
             raise ValueError("Error: Invalid fitness goal.\n")
     
     def calculate_bmr(self):
@@ -117,10 +123,10 @@ class User:
     def calculate_target_calories(self):
         base_tdee = self.calculate_tdee()
 
-        if self.goal not in CALORIE_ADJUSTMENTS:
+        if self.goal not in GOAL_CHOICES:
             raise ValueError("Error: Invalid fitness goal.\n")
 
-        target = base_tdee + CALORIE_ADJUSTMENTS[self.goal]
+        target = base_tdee + GOAL_CHOICES[self.goal]['adjustment']
         if not math.isfinite(target) or target <= 0:
             raise ValueError("Error: Invalid calorie target.\n")
         
@@ -154,11 +160,11 @@ class User:
         }
 
 
-def get_valid_number(prompt, data_type):
+def get_valid_number(prompt, data_type, min_value, max_value):
     while True:
         try:
             value = data_type(input(prompt))
-            if not math.isfinite(value) or value <= 0:
+            if not math.isfinite(value) or not min_value <= value <= max_value:
                 print("Please enter a valid number.\n")
                 continue
             return value
@@ -175,14 +181,17 @@ def get_valid_sex():
 
         print("Invalid input. Please enter 'M' or 'F'.\n")
 
-def get_valid_choice(question, prompt, choices):
+def get_valid_choice(category, choices):
     while True:
-        print(VALID_CHOICE_QUESTIONS[question])
+        print(VALID_CHOICE_DATA[category]["question"])
         for number, choice in choices.items():
-            print(f"{number}. {choice}")
+            if isinstance(choice, dict):
+                print(f"{number}. {choice['label']}")
+            else:
+                print(f"{number}. {choice}")
     
         try:
-            user_choice = int(input(VALID_CHOICE_PROMPTS[prompt]))
+            user_choice = int(input(VALID_CHOICE_DATA[category]["prompt"]))
             if user_choice not in choices:
                 print("Please enter a valid number.\n")
                 continue
@@ -199,15 +208,12 @@ def calculate_macro_calories(macros):
     return total_calories
 
 def user_info():
-    age = get_valid_number("How old are you? ", int) 
+    age = get_valid_number("How old are you? ", int, 18, 150) 
     sex = get_valid_sex()
-    height_in = get_valid_number("What is your height (in inches)? ", float)
-    weight_lb = get_valid_number("How much do you weigh (in pounds)? ", float)
-    activity_level = get_valid_choice("activity", "activity", {
-        number: data["label"]
-        for number, data in ACTIVITY_LEVELS.items()
-    })
-    goal = get_valid_choice("goal", "goal", GOAL_CHOICES)
+    height_in = get_valid_number("What is your height (in inches)? ", float, 0, 100)
+    weight_lb = get_valid_number("How much do you weigh (in pounds)? ", float, 0, 1000)
+    activity_level = get_valid_choice("activity", ACTIVITY_LEVELS)
+    goal = get_valid_choice("goal", GOAL_CHOICES)
     
     height_cm = height_in * 2.54
     weight_kg = weight_lb * 0.45359237
@@ -219,7 +225,7 @@ if __name__ == "__main__":
     test_tdee = test_person.calculate_tdee()
     test_target_calories = test_person.calculate_target_calories()
 
-    macro_method = get_valid_choice("macro method", "macro method", MACRO_METHOD_CHOICES)
+    macro_method = get_valid_choice("macro method", MACRO_METHOD_CHOICES)
     if macro_method == 1:
         test_macros = test_person.calculate_macros()
     else:
@@ -231,3 +237,10 @@ if __name__ == "__main__":
     print("\nYour daily macronutrients targets are:")
     for nutrient, amount in test_macros.items():
         print(f"{nutrient.capitalize()}: {amount:.2f}g")
+
+    print(
+        "\nCalories match:", 
+        math.isclose(
+            calculate_macro_calories(test_macros), test_target_calories
+        )
+    )
