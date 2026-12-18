@@ -12,12 +12,27 @@ VALID_CHOICE_PROMPTS = {
     "macro method": "Enter the number that corresponds with your choice: "
 }
 
-ACTIVITY_CHOICES = {
-    1: "Inactive/rarely active (Little to no exercise)",
-    2: "Slightly active (Light exercise 1-3 days a week)",
-    3: "Active (Moderate exercise 3-5 days a week)",
-    4: "Very active (Hard exercise 6-7 days a week)",
-    5: "Extremely active (Very demanding exercise or physical work daily)\n"
+ACTIVITY_LEVELS = {
+    1: {
+        "label": "Inactive/rarely active (Little to no exercise)",
+        "multiplier": 1.2
+    },
+    2: {
+        "label": "Slightly active (Light exercise 1-3 days a week)",
+        "multiplier": 1.375
+    },
+    3: {
+        "label": "Active (Moderate exercise 3-5 days a week)",
+        "multiplier": 1.55
+    },
+    4: {
+        "label": "Very active (Hard exercise 6-7 days a week)",
+        "multiplier": 1.725
+    },
+    5: {
+        "label": "Extremely active (Very demanding exercise or physical work daily)\n",
+        "multiplier": 1.9
+    }
 }
 
 GOAL_CHOICES = {
@@ -31,15 +46,7 @@ MACRO_METHOD_CHOICES = {
     2: "Body weight-based"
 }
 
-ACTIVITY_MULTIPLIERS = {
-    1: 1.2,
-    2: 1.375,
-    3: 1.55,
-    4: 1.725,
-    5: 1.9
-}
-
-CALORIE_ADJUSTMENT = {
+CALORIE_ADJUSTMENTS = {
     1: -300,
     2: 0,
     3: 300
@@ -83,10 +90,10 @@ class User:
         if not math.isfinite(self.weight_kg) or self.weight_kg <= 0:
             raise ValueError("Error: Invalid weight\n")
 
-        if self.activity_level not in ACTIVITY_MULTIPLIERS:
+        if self.activity_level not in ACTIVITY_LEVELS:
             raise ValueError("Error: Invalid activity level.\n")
 
-        if self.goal not in CALORIE_ADJUSTMENT:
+        if self.goal not in CALORIE_ADJUSTMENTS:
             raise ValueError("Error: Invalid fitness goal.\n")
     
     def calculate_bmr(self):
@@ -102,18 +109,18 @@ class User:
     def calculate_tdee(self):
         base_bmr = self.calculate_bmr()
 
-        if self.activity_level not in ACTIVITY_MULTIPLIERS:
+        if self.activity_level not in ACTIVITY_LEVELS:
             raise ValueError("Error: Invalid activity level.\n")
 
-        return base_bmr * ACTIVITY_MULTIPLIERS[self.activity_level]
+        return base_bmr * ACTIVITY_LEVELS[self.activity_level]["multiplier"]
 
     def calculate_target_calories(self):
         base_tdee = self.calculate_tdee()
 
-        if self.goal not in CALORIE_ADJUSTMENT:
+        if self.goal not in CALORIE_ADJUSTMENTS:
             raise ValueError("Error: Invalid fitness goal.\n")
 
-        target = base_tdee + CALORIE_ADJUSTMENT[self.goal]
+        target = base_tdee + CALORIE_ADJUSTMENTS[self.goal]
         if not math.isfinite(target) or target <= 0:
             raise ValueError("Error: Invalid calorie target.\n")
         
@@ -196,7 +203,10 @@ def user_info():
     sex = get_valid_sex()
     height_in = get_valid_number("What is your height (in inches)? ", float)
     weight_lb = get_valid_number("How much do you weigh (in pounds)? ", float)
-    activity_level = get_valid_choice("activity", "activity", ACTIVITY_CHOICES)
+    activity_level = get_valid_choice("activity", "activity", {
+        number: data["label"]
+        for number, data in ACTIVITY_LEVELS.items()
+    })
     goal = get_valid_choice("goal", "goal", GOAL_CHOICES)
     
     height_cm = height_in * 2.54
