@@ -68,7 +68,27 @@ class User:
         self.weight_kg = weight_kg
         self.activity_level = activity_level
         self.goal = goal
+        self.validate_user()
 
+    def validate_user(self):
+        if type(self.age) is not int or not 18 <= self.age <= 150:
+            raise ValueError("Error: Invalid age\n")
+
+        if self.sex not in ('M', 'F'):
+            raise ValueError("Error: Invalid sex.\n")
+
+        if not math.isfinite(self.height_cm) or self.height_cm <= 0:
+            raise ValueError("Error: Invalid height\n")
+
+        if not math.isfinite(self.weight_kg) or self.weight_kg <= 0:
+            raise ValueError("Error: Invalid weight\n")
+
+        if self.activity_level not in ACTIVITY_MULTIPLIERS:
+            raise ValueError("Error: Invalid activity level.\n")
+
+        if self.goal not in CALORIE_ADJUSTMENT:
+            raise ValueError("Error: Invalid fitness goal.\n")
+    
     def calculate_bmr(self):
         bmr = (10 * self.weight_kg) + (6.25 * self.height_cm) - (5 * self.age)
 
@@ -82,22 +102,22 @@ class User:
     def calculate_tdee(self):
         base_bmr = self.calculate_bmr()
 
-        if self.activity_level in ACTIVITY_MULTIPLIERS:
-            return base_bmr * ACTIVITY_MULTIPLIERS[self.activity_level]
-        else:
-            raise ValueError("Error: Invalid activity level.")
+        if self.activity_level not in ACTIVITY_MULTIPLIERS:
+            raise ValueError("Error: Invalid activity level.\n")
+
+        return base_bmr * ACTIVITY_MULTIPLIERS[self.activity_level]
 
     def calculate_target_calories(self):
         base_tdee = self.calculate_tdee()
 
-        if self.goal in CALORIE_ADJUSTMENT:
-            target = base_tdee + CALORIE_ADJUSTMENT[self.goal]
+        if self.goal not in CALORIE_ADJUSTMENT:
+            raise ValueError("Error: Invalid fitness goal.\n")
 
-            if not math.isfinite(target) or target <= 0:
-                raise ValueError("Error: Invalid calorie target.")
-            return target
-        else:
-            raise ValueError("Error: Invalid fitness goal.")
+        target = base_tdee + CALORIE_ADJUSTMENT[self.goal]
+        if not math.isfinite(target) or target <= 0:
+            raise ValueError("Error: Invalid calorie target.\n")
+        
+        return target
 
     def calculate_macros(self):
         target_calories = self.calculate_target_calories()
@@ -116,7 +136,7 @@ class User:
             protein * CALORIES_PER_GRAM["protein"] + fat * CALORIES_PER_GRAM["fat"]
         )
         if remaining_calories < 0:
-            raise ValueError("Error: Protein and fat exceed the daily calorie target.")
+            raise ValueError("Error: Protein and fat exceed the daily calorie target.\n")
 
         carbs = remaining_calories / CALORIES_PER_GRAM["carbs"]
 
@@ -148,29 +168,36 @@ def get_valid_sex():
 
         print("Invalid input. Please enter 'M' or 'F'.\n")
 
-def get_valid_choice(title: str, choices: dict):
+def get_valid_choice(question, prompt, choices):
     while True:
-            print(VALID_CHOICE_QUESTIONS[title])
-            for number, choice in choices.items():
-                print(f"{number}. {choice}")
+        print(VALID_CHOICE_QUESTIONS[question])
+        for number, choice in choices.items():
+            print(f"{number}. {choice}")
     
-            try:
-                user_choice = int(input(VALID_CHOICE_PROMPTS[title]))
-                if user_choice not in choices:
-                    print("Please enter a valid number.\n")
-                    continue
-                return user_choice
-            except ValueError:
+        try:
+            user_choice = int(input(VALID_CHOICE_PROMPTS[prompt]))
+            if user_choice not in choices:
                 print("Please enter a valid number.\n")
+                continue
+            return user_choice
+        except ValueError:
+            print("Please enter a valid number.\n")
 
+def calculate_macro_calories(macros):
+    total_calories = 0
+
+    for nutrient, amount in macros.items():
+        total_calories += amount * CALORIES_PER_GRAM[nutrient]
+
+    return total_calories
 
 def user_info():
     age = get_valid_number("How old are you? ", int) 
     sex = get_valid_sex()
     height_in = get_valid_number("What is your height (in inches)? ", float)
     weight_lb = get_valid_number("How much do you weigh (in pounds)? ", float)
-    activity_level = get_valid_choice("activity", ACTIVITY_CHOICES)
-    goal = get_valid_choice("goal", GOAL_CHOICES)
+    activity_level = get_valid_choice("activity", "activity", ACTIVITY_CHOICES)
+    goal = get_valid_choice("goal", "goal", GOAL_CHOICES)
     
     height_cm = height_in * 2.54
     weight_kg = weight_lb * 0.45359237
@@ -182,7 +209,7 @@ if __name__ == "__main__":
     test_tdee = test_person.calculate_tdee()
     test_target_calories = test_person.calculate_target_calories()
 
-    macro_method = get_valid_choice("macro method", MACRO_METHOD_CHOICES)
+    macro_method = get_valid_choice("macro method", "macro method", MACRO_METHOD_CHOICES)
     if macro_method == 1:
         test_macros = test_person.calculate_macros()
     else:
