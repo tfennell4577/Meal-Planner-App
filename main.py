@@ -1,3 +1,5 @@
+"""Console entry point that collects user info and prints calorie and macro targets."""
+
 import math
 
 from calculator import User
@@ -20,7 +22,16 @@ from validators import (
     get_valid_sex
 )
 
-def user_info():
+def user_info() -> tuple:
+    """Prompt for the user's details and normalize them to metric units.
+
+    Height and weight are entered in inches and pounds, then converted.
+
+    Returns:
+        Tuple of (age in years, sex as 'M' or 'F', height in cm, weight in kg,
+        activity level choice number, goal choice number), in the argument
+        order expected by User.
+    """
     age = get_valid_number("How old are you? ", int, 18, 150) 
     sex = get_valid_sex()
     height_in = get_valid_number("What is your height (in inches)? ", float, 0, 100)

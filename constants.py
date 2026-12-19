@@ -1,3 +1,7 @@
+"""Constants for the nutrition calculator: menu text, lookup tables, and conversion factors."""
+
+#: Menu text for get_valid_choice, keyed by category. Each entry has a
+#: "question" (heading shown above the options) and a "prompt" (input text).
 VALID_CHOICE_DATA = {
     "activity": {
         "question": "How active are you?",
@@ -5,7 +9,7 @@ VALID_CHOICE_DATA = {
     },
     "goal": {
         "question": "What is your fitness goal?",
-        "prompt": "Enter the number that corresponds with your activity level: "
+        "prompt": "Enter the number that corresponds with your fitness goal: "
     },
     "macro method": {
         "question": "Select your macro calculation method:",
@@ -13,6 +17,8 @@ VALID_CHOICE_DATA = {
     }
 }
 
+#: Activity options keyed by menu number. "multiplier" is the unitless factor
+#: applied to BMR to estimate TDEE.
 ACTIVITY_LEVELS = {
     1: {
         "label": "Inactive/rarely active (Little to no exercise)",
@@ -36,6 +42,8 @@ ACTIVITY_LEVELS = {
     }
 }
 
+#: Goal options keyed by menu number. "adjustment" is the daily calorie change
+#: (kcal/day) applied to TDEE to get the target; negative means a deficit.
 GOAL_CHOICES = {
     1: {
         "label": "Lose weight",
@@ -43,33 +51,45 @@ GOAL_CHOICES = {
     },
     2: {
         "label": "Maintain weight",
-        "adjustment": -300
+        "adjustment": 0
     },
     3: {
         "label": "Gain weight (Lean bulk)\n",
-        "adjustment": -300
+        "adjustment": 300
     }
 }
 
+#: Macro calculation methods keyed by menu number (1 = percentage-based,
+#: 2 = body weight-based).
 MACRO_METHOD_CHOICES = {
     1: "Percentage-based",
     2: "Body weight-based"
 }
 
+#: Share of target calories (fraction, sums to 1.0) given to each macro in
+#: the percentage-based method.
 MACRO_PERCENTAGES = {
     "carbs": 0.45,
     "fat": 0.25,
     "protein": 0.3
 }
 
+#: Energy density of each macronutrient in kcal per gram.
 CALORIES_PER_GRAM = {
     "carbs": 4,
     "fat": 9,
     "protein": 4
 }
 
+#: Protein target for the body weight-based method, in grams per kg of body weight.
 PROTEIN_PER_KG = 1.6
+
+#: Share of target calories (fraction) allotted to fat in the body
+#: weight-based method.
 FAT_PERCENTAGE = 0.25
 
+#: Multiply inches by this to get centimeters.
 INCHES_TO_CENTIMETERS = 2.54
+
+#: Multiply pounds by this to get kilograms.
 POUNDS_TO_KILOGRAMS = 0.45359237
