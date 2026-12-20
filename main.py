@@ -4,10 +4,16 @@ import math
 
 from calculator import User
 
-from constants import(
+from constants import (
     ACTIVITY_LEVELS,
     GOAL_CHOICES,
-    MACRO_METHOD_CHOICES
+    MACRO_METHOD_CHOICES,
+    MAX_AGE,
+    MAX_HEIGHT_IN,
+    MAX_WEIGHT_LB,
+    MIN_AGE,
+    MIN_HEIGHT_IN,
+    MIN_WEIGHT_LB
 )
 
 from utils import (
@@ -22,7 +28,8 @@ from validators import (
     get_valid_sex
 )
 
-def user_info() -> tuple:
+
+def user_info() -> tuple[int, str, float, float, int, int]:
     """Prompt for the user's details and normalize them to metric units.
 
     Height and weight are entered in inches and pounds, then converted.
@@ -32,16 +39,17 @@ def user_info() -> tuple:
         activity level choice number, goal choice number), in the argument
         order expected by User.
     """
-    age = get_valid_number("How old are you? ", int, 18, 150) 
+    age = get_valid_number("How old are you? ", int, MIN_AGE, MAX_AGE) 
     sex = get_valid_sex()
-    height_in = get_valid_number("What is your height (in inches)? ", float, 0, 100)
-    weight_lb = get_valid_number("How much do you weigh (in pounds)? ", float, 0, 1000)
+    height_in = get_valid_number("What is your height (in inches)? ", float, MIN_HEIGHT_IN, MAX_HEIGHT_IN)
+    weight_lb = get_valid_number("How much do you weigh (in pounds)? ", float, MIN_WEIGHT_LB, MAX_WEIGHT_LB)
     activity_level = get_valid_choice("activity", ACTIVITY_LEVELS)
     goal = get_valid_choice("goal", GOAL_CHOICES)
     
     height_cm = inches_to_cm(height_in)
     weight_kg = pounds_to_kg(weight_lb)
     return age, sex, height_cm, weight_kg, activity_level, goal
+
 
 if __name__ == "__main__":
     test_person = User(*user_info())
@@ -58,9 +66,9 @@ if __name__ == "__main__":
     print(f"\nYour Basal Metabolic Rate (BMR) is {test_bmr:.2f} calories a day.")
     print(f"Your Total Daily Energy Expenditure (TDEE) is {test_tdee:.2f} calories a day.")
     print(f"Your daily calorie target is {test_target_calories:.2f} calories a day.")
-    print("\nYour daily macronutrients targets are:")
+    print("\nYour daily macronutrient targets are:")
     for nutrient, amount in test_macros.items():
-        print(f"{nutrient.capitalize()}: {amount:.2f}g")
+        print(f"{nutrient.capitalize()}: {amount:.2f} g")
 
     print(
         "\nCalories match:", 

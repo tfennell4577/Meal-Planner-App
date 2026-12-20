@@ -1,4 +1,5 @@
 """Nutrition calculation helpers and unit conversions."""
+import math
 
 from constants import (
     CALORIES_PER_GRAM,
@@ -6,7 +7,7 @@ from constants import (
     POUNDS_TO_KILOGRAMS
 )
 
-def calculate_macro_calories(macros) -> float:
+def calculate_macro_calories(macros: dict[str, float]) -> float:
     """Return total calories for a mapping of macronutrient grams.
 
     Args:
@@ -21,14 +22,31 @@ def calculate_macro_calories(macros) -> float:
     total_calories = 0
 
     for nutrient, amount in macros.items():
+        if (type(amount) not in (int, float) or not math.isfinite(amount) or amount < 0):
+            raise ValueError(f"Invalid amount for {nutrient}.")
+        
         total_calories += amount * CALORIES_PER_GRAM[nutrient]
 
     return total_calories
 
-def inches_to_cm(height_in) -> float:
-    """Convert inches to centimeters."""
+def inches_to_cm(height_in: float) -> float:
+    """Convert inches to centimeters.
+
+    Args:
+        height_in: Height in inches.
+
+    Returns:
+        Equivalent height in centimeters.
+    """
     return height_in * INCHES_TO_CENTIMETERS
 
-def pounds_to_kg(weight_lb) -> float:
-    """Convert pounds to kilograms."""
+def pounds_to_kg(weight_lb: float) -> float:
+    """Convert pounds to kilograms.
+    
+    Args:
+        weight_lb: Weight in pounds.
+
+    Returns:
+        Equivalent weight in kilograms.
+    """
     return weight_lb * POUNDS_TO_KILOGRAMS

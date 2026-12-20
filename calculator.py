@@ -8,6 +8,8 @@ from constants import (
     FAT_PERCENTAGE,
     GOAL_CHOICES,
     MACRO_PERCENTAGES,
+    MAX_AGE,
+    MIN_AGE,
     PROTEIN_PER_KG
 )
 
@@ -27,14 +29,14 @@ class User:
     """
 
     def __init__(
-            self, 
-            age: int, 
-            sex: str, 
-            height_cm: float, 
-            weight_kg: float, 
-            activity_level: int, 
-            goal: int
-        ) -> None:
+        self, 
+        age: int, 
+        sex: str, 
+        height_cm: float, 
+        weight_kg: float, 
+        activity_level: int, 
+        goal: int
+    ) -> None:
         """Create a User and validate the inputs.
 
         Raises:
@@ -51,43 +53,61 @@ class User:
     def validate_user(self) -> None:
         """Check that every attribute is within its accepted range or set.
 
+        Age must be an integer within MIN_AGE and MAX_AGE. Sex must
+        be a supported BMR equation option ('M' or 'F'). Height and
+        weight must be positive, finite numerical values.
+
+        Activity level and fitness goal must be integer keys in
+        their respective configuration dictionaries.
+
         Raises:
-            ValueError: If age is not an int from 18 to 150, sex is not
-                'M' or 'F', height or weight is non-finite or not positive,
-                or activity_level or goal is not a valid menu key.
+            ValueError: If any attribute has an invalid type,
+                value, or range.
         """
-        if type(self.age) is not int or not 18 <= self.age <= 150:
-            raise ValueError("Error: Invalid age\n")
+        if type(self.age) is not int or not MIN_AGE <= self.age <= MAX_AGE:
+            raise ValueError("Invalid age.")
 
         if self.sex not in ('M', 'F'):
-            raise ValueError("Error: Invalid sex.\n")
+            raise ValueError("Invalid sex.")
 
-        if not math.isfinite(self.height_cm) or self.height_cm <= 0:
-            raise ValueError("Error: Invalid height\n")
+        if (
+            type(self.height_cm) not in (int, float) or
+            not math.isfinite(self.height_cm) or self.height_cm <= 0
+        ):
+            raise ValueError("Invalid height.")
 
-        if not math.isfinite(self.weight_kg) or self.weight_kg <= 0:
-            raise ValueError("Error: Invalid weight\n")
+        if (
+            type(self.height_cm) not in (int, float) or
+            not math.isfinite(self.weight_kg) or self.weight_kg <= 0
+        ):
+            raise ValueError("Invalid weight.")
 
         if type(self.activity_level) is not int or self.activity_level not in ACTIVITY_LEVELS:
-            raise ValueError("Error: Invalid activity level.\n")
+            raise ValueError("Invalid activity level.")
 
-        if self.goal not in GOAL_CHOICES:
-            raise ValueError("Error: Invalid fitness goal.\n")
+        if type(self.goal) is not int or self.goal not in GOAL_CHOICES:
+            raise ValueError("Invalid fitness goal.")
     
     def calculate_bmr(self) -> float:
         """Return basal metabolic rate in kcal/day (Mifflin-St Jeor equation).
 
         Raises:
-            ValueError: If sex is not 'M' or 'F'.
+            ValueError: If sex is not 'M' or 'F', or if resulting bmr 
+            is non-finite or non-positive.
         """
         bmr = (10 * self.weight_kg) + (6.25 * self.height_cm) - (5 * self.age)
 
         if self.sex == "M":
-            return bmr + 5
+            bmr += 5
         elif self.sex == "F":
-            return bmr - 161
+            bmr -= 161
         else:
             raise ValueError("Sex must be 'M' or 'F'.\n")
+
+        if not math.isfinite(bmr) or bmr <= 0:
+            raise ValueError("Invalid BMR calculation.")
+
+        return bmr
 
     def calculate_tdee(self) -> float:
         """Return total daily energy expenditure in kcal/day.
@@ -100,7 +120,7 @@ class User:
         base_bmr = self.calculate_bmr()
 
         if self.activity_level not in ACTIVITY_LEVELS:
-            raise ValueError("Error: Invalid activity level.\n")
+            raise ValueError("Invalid activity level.")
 
         return base_bmr * ACTIVITY_LEVELS[self.activity_level]["multiplier"]
 
@@ -116,15 +136,15 @@ class User:
         base_tdee = self.calculate_tdee()
 
         if self.goal not in GOAL_CHOICES:
-            raise ValueError("Error: Invalid fitness goal.\n")
+            raise ValueError("Invalid fitness goal.")
 
         target = base_tdee + GOAL_CHOICES[self.goal]['adjustment']
         if not math.isfinite(target) or target <= 0:
-            raise ValueError("Error: Invalid calorie target.\n")
+            raise ValueError("Invalid calorie target.")
         
         return target
 
-    def calculate_macros(self) -> dict[str, float]:
+    def calculate_percentage_macros(self) -> dict[str, float]:
         """Return daily macro targets using fixed percentages of calories.
 
         Returns:
@@ -138,7 +158,7 @@ class User:
             for nutrient, percentage in MACRO_PERCENTAGES.items()
         }
 
-    def calculate_personalized_macros(self) -> dict[str, float]:
+    def calculate_weight_based_macros(self) -> dict[str, float]:
         """Return daily macro targets based on body weight.
 
         Protein is set per kg of body weight and fat as a share of target
@@ -158,7 +178,7 @@ class User:
             protein * CALORIES_PER_GRAM["protein"] + fat * CALORIES_PER_GRAM["fat"]
         )
         if remaining_calories < 0:
-            raise ValueError("Error: Protein and fat exceed the daily calorie target.\n")
+            raise ValueError("Protein and fat exceed the daily calorie target.")
 
         carbs = remaining_calories / CALORIES_PER_GRAM["carbs"]
 

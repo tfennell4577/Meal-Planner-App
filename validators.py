@@ -4,7 +4,13 @@ import math
 
 from constants import VALID_CHOICE_DATA
 
-def get_valid_number(prompt, data_type, min_value, max_value) -> int | float:
+
+def get_valid_number(
+        prompt: str,
+        data_type: type[int] | type[float],
+        min_value: int | float = -math.inf,
+        max_value: int | float = math.inf
+    ) -> int | float:
     """Prompt repeatedly until the user enters a number within a range.
 
     Non-numeric, non-finite (inf, nan), and out-of-range input is rejected
@@ -13,8 +19,9 @@ def get_valid_number(prompt, data_type, min_value, max_value) -> int | float:
     Args:
         prompt: Text shown to the user.
         data_type: Type used to parse the input (int or float).
-        min_value: Smallest accepted value (inclusive).
-        max_value: Largest accepted value (inclusive).
+        min_value: Smallest accepted value (inclusive). Defaults to
+            negative infinity.
+        max_value: Largest accepted value (inclusive). Defaults to infinity.
 
     Returns:
         The validated value, converted to data_type.
@@ -22,13 +29,15 @@ def get_valid_number(prompt, data_type, min_value, max_value) -> int | float:
     while True:
         try:
             value = data_type(input(prompt))
+
             if not math.isfinite(value) or not min_value <= value <= max_value:
-                print("Please enter a valid number.\n")
+                print(f"Please enter a number between {min_value} and {max_value}.")
                 continue
             return value
         
         except ValueError:
-            print("Please enter a valid number.\n")
+            print(f"Please enter a number between {min_value} and {max_value}.")
+
 
 def get_valid_sex() -> str:
     """Prompt repeatedly until the user enters 'M' or 'F'.
@@ -46,7 +55,10 @@ def get_valid_sex() -> str:
 
         print("Invalid input. Please enter 'M' or 'F'.\n")
 
-def get_valid_choice(category, choices) -> int:
+
+def get_valid_choice(
+        category: str, choices: dict[int, str | dict[str, str | int | float]]
+    ) -> int:
     """Display a numbered menu and prompt until the user picks a valid option.
 
     The question and input prompt text come from VALID_CHOICE_DATA[category].
@@ -63,8 +75,11 @@ def get_valid_choice(category, choices) -> int:
     Raises:
         KeyError: If category is not in VALID_CHOICE_DATA.
     """
+    question = VALID_CHOICE_DATA[category]["question"]
+    prompt = VALID_CHOICE_DATA[category]["prompt"]
+
     while True:
-        print(VALID_CHOICE_DATA[category]["question"])
+        print(question)
         for number, choice in choices.items():
             if isinstance(choice, dict):
                 print(f"{number}. {choice['label']}")
@@ -72,10 +87,11 @@ def get_valid_choice(category, choices) -> int:
                 print(f"{number}. {choice}")
     
         try:
-            user_choice = int(input(VALID_CHOICE_DATA[category]["prompt"]))
+            user_choice = int(input(prompt))
+
             if user_choice not in choices:
                 print("Please enter a valid number.\n")
-                continue
+                continue       
             return user_choice
         except ValueError:
             print("Please enter a valid number.\n")

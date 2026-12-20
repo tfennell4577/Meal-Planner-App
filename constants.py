@@ -37,7 +37,7 @@ ACTIVITY_LEVELS = {
         "multiplier": 1.725
     },
     5: {
-        "label": "Extremely active (Very demanding exercise or physical work daily)\n",
+        "label": "Extremely active (Very demanding exercise or physical work daily)",
         "multiplier": 1.9
     }
 }
@@ -54,7 +54,7 @@ GOAL_CHOICES = {
         "adjustment": 0
     },
     3: {
-        "label": "Gain weight (Lean bulk)\n",
+        "label": "Gain weight (Lean bulk)",
         "adjustment": 300
     }
 }
@@ -93,3 +93,21 @@ INCHES_TO_CENTIMETERS = 2.54
 
 #: Multiply pounds by this to get kilograms.
 POUNDS_TO_KILOGRAMS = 0.45359237
+
+#: Minimum supported user age, in years.
+MIN_AGE = 18
+
+#: Maximum supported user age, in years.
+MAX_AGE = 150
+
+#: Minimum accepted console height, in inches.
+MIN_HEIGHT_IN = 1.0
+
+#: Maximum accepted console height, in inches.
+MAX_HEIGHT_IN = 100.0
+
+#: Minimum accepted console weight, in pounds.
+MIN_WEIGHT_LB = 1.0
+
+#: Maximum accepted console weight, in pounds.
+MAX_WEIGHT_LB = 1000.0
