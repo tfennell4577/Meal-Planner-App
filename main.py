@@ -59,9 +59,9 @@ if __name__ == "__main__":
 
     macro_method = get_valid_choice("macro method", MACRO_METHOD_CHOICES)
     if macro_method == 1:
-        test_macros = test_person.calculate_macros()
+        test_macros = test_person.calculate_percentage_macros()
     else:
-        test_macros = test_person.calculate_personalized_macros()
+        test_macros = test_person.calculate_weight_based_macros()
 
     print(f"\nYour Basal Metabolic Rate (BMR) is {test_bmr:.2f} calories a day.")
     print(f"Your Total Daily Energy Expenditure (TDEE) is {test_tdee:.2f} calories a day.")

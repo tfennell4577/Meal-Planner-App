@@ -27,7 +27,6 @@ class User:
         activity_level: Key into ACTIVITY_LEVELS.
         goal: Key into GOAL_CHOICES.
     """
-
     def __init__(
         self, 
         age: int, 
@@ -49,6 +48,7 @@ class User:
         self.activity_level = activity_level
         self.goal = goal
         self.validate_user()
+
 
     def validate_user(self) -> None:
         """Check that every attribute is within its accepted range or set.
@@ -87,6 +87,7 @@ class User:
 
         if type(self.goal) is not int or self.goal not in GOAL_CHOICES:
             raise ValueError("Invalid fitness goal.")
+
     
     def calculate_bmr(self) -> float:
         """Return basal metabolic rate in kcal/day (Mifflin-St Jeor equation).
@@ -109,6 +110,7 @@ class User:
 
         return bmr
 
+
     def calculate_tdee(self) -> float:
         """Return total daily energy expenditure in kcal/day.
 
@@ -123,6 +125,7 @@ class User:
             raise ValueError("Invalid activity level.")
 
         return base_bmr * ACTIVITY_LEVELS[self.activity_level]["multiplier"]
+
 
     def calculate_target_calories(self) -> float:
         """Return the daily calorie target in kcal/day.
@@ -144,6 +147,7 @@ class User:
         
         return target
 
+
     def calculate_percentage_macros(self) -> dict[str, float]:
         """Return daily macro targets using fixed percentages of calories.
 
@@ -157,6 +161,7 @@ class User:
             nutrient: target_calories * percentage / CALORIES_PER_GRAM[nutrient] 
             for nutrient, percentage in MACRO_PERCENTAGES.items()
         }
+
 
     def calculate_weight_based_macros(self) -> dict[str, float]:
         """Return daily macro targets based on body weight.

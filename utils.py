@@ -7,6 +7,7 @@ from constants import (
     POUNDS_TO_KILOGRAMS
 )
 
+
 def calculate_macro_calories(macros: dict[str, float]) -> float:
     """Return total calories for a mapping of macronutrient grams.
 
@@ -29,6 +30,7 @@ def calculate_macro_calories(macros: dict[str, float]) -> float:
 
     return total_calories
 
+
 def inches_to_cm(height_in: float) -> float:
     """Convert inches to centimeters.
 
@@ -39,6 +41,7 @@ def inches_to_cm(height_in: float) -> float:
         Equivalent height in centimeters.
     """
     return height_in * INCHES_TO_CENTIMETERS
+
 
 def pounds_to_kg(weight_lb: float) -> float:
     """Convert pounds to kilograms.
