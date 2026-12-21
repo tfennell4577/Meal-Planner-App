@@ -77,7 +77,7 @@ class User:
             raise ValueError("Invalid height.")
 
         if (
-            type(self.height_cm) not in (int, float) or
+            type(self.weight_kg) not in (int, float) or
             not math.isfinite(self.weight_kg) or self.weight_kg <= 0
         ):
             raise ValueError("Invalid weight.")
@@ -106,7 +106,7 @@ class User:
             raise ValueError("Sex must be 'M' or 'F'.\n")
 
         if not math.isfinite(bmr) or bmr <= 0:
-            raise ValueError("Invalid BMR calculation.")
+            raise ValueError("Invalid BMR.")
 
         return bmr
 
