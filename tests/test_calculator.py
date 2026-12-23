@@ -290,3 +290,39 @@ def test_valid_age_boundaries(age: int) -> None:
     test_person = User(age, "M", 177.8, 72.57, 3, 2)
 
     assert test_person.age == age
+
+
+def test_calculate_bmr_invalid_sex(sample_user: User) -> None:
+    """Verify that BMR calculation rejects an invalid sex after construction.
+
+    Args:
+        sample_user: Valid user profile provided by a fixture.
+    """
+    sample_user.sex = "X"
+
+    with pytest.raises(ValueError, match="Invalid sex"):
+        sample_user.calculate_bmr()
+
+
+def test_calculate_tdee_invalid_activity_level(sample_user: User) -> None:
+    """Verify that TDEE rejects an invalid activity level after construction.
+
+    Args:
+        sample_user: Valid user profile provided by a fixture.
+    """
+    sample_user.activity_level = 6
+
+    with pytest.raises(ValueError, match="Invalid activity level"):
+        sample_user.calculate_tdee()
+
+
+def test_calculate_target_calories_goal(sample_user: User) -> None:
+    """Verify that calorie target calculation rejects an invalid fitness goal.
+
+    Args:
+        sample_user: Valid user profile provided by a fixture.
+    """
+    sample_user.goal = 6
+
+    with pytest.raises(ValueError, match="Invalid fitness goal"):
+        sample_user.calculate_target_calories()

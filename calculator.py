@@ -82,19 +82,28 @@ class User:
         ):
             raise ValueError("Invalid weight.")
 
-        if type(self.activity_level) is not int or self.activity_level not in ACTIVITY_LEVELS:
+        if (
+            type(self.activity_level) is not int or 
+            self.activity_level not in ACTIVITY_LEVELS
+        ):
             raise ValueError("Invalid activity level.")
 
-        if type(self.goal) is not int or self.goal not in GOAL_CHOICES:
+        if (
+            type(self.goal) is not int or 
+            self.goal not in GOAL_CHOICES
+        ):
             raise ValueError("Invalid fitness goal.")
 
     
     def calculate_bmr(self) -> float:
-        """Return basal metabolic rate in kcal/day (Mifflin-St Jeor equation).
+        """Return estimated basal metabolic rate using the Mifflin-St Jeor equation.
+
+        Returns:
+            Estimated basal metabolic rate in kcal/day.
 
         Raises:
-            ValueError: If sex is not 'M' or 'F', or if resulting bmr 
-            is non-finite or non-positive.
+            ValueError: If sex is unsupported or the calculated BMR
+                is non-finite or non-positive.
         """
         bmr = (10 * self.weight_kg) + (6.25 * self.height_cm) - (5 * self.age)
 
@@ -103,7 +112,7 @@ class User:
         elif self.sex == "F":
             bmr -= 161
         else:
-            raise ValueError("Sex must be 'M' or 'F'.\n")
+            raise ValueError("Invalid sex.")
 
         if not math.isfinite(bmr) or bmr <= 0:
             raise ValueError("Invalid BMR.")
@@ -112,12 +121,15 @@ class User:
 
 
     def calculate_tdee(self) -> float:
-        """Return total daily energy expenditure in kcal/day.
+        """Return estimated total daily energy expenditure in kcal/day.
 
-        This is BMR scaled by the activity level's multiplier.
+        BMR is multiplied by the activity level's corresponding multiplier.
+
+        Returns:
+            Estimated total daily energy expenditure in kcal/day.
 
         Raises:
-            ValueError: If activity_level is not in ACTIVITY_LEVELS.
+            ValueError: If the activity level or BMR is invalid.
         """
         base_bmr = self.calculate_bmr()
 
@@ -130,11 +142,15 @@ class User:
     def calculate_target_calories(self) -> float:
         """Return the daily calorie target in kcal/day.
 
-        This is TDEE plus the goal's calorie adjustment.
+        The fitness goal's calorie adjustment is applied to TDEE.
+
+        Returns:
+            Estimated daily calorie target in kcal/day.
 
         Raises:
-            ValueError: If goal is invalid or the resulting target is not
-                a positive, finite number.
+            ValueError: If BMR, activity level, or fitness goal is
+                invalid, or the calorie target is non-finite or
+                non-positive.
         """
         base_tdee = self.calculate_tdee()
 
@@ -149,11 +165,16 @@ class User:
 
 
     def calculate_percentage_macros(self) -> dict[str, float]:
-        """Return daily macro targets using fixed percentages of calories.
+        """Return daily macro targets using fixed calorie percentages.
 
         Returns:
-            Dict of nutrient name to grams per day, split according to
-            MACRO_PERCENTAGES.
+            Dictionary mapping macronutrient names to grams per day,
+            distributed according to MACRO_PERCENTAGES.
+
+        Raises:
+            ValueError: If the daily calorie target cannot be
+                calculated successfully due to invalid profile data
+                or an invalid calculated energy value.
         """
         target_calories = self.calculate_target_calories()
      
@@ -166,14 +187,17 @@ class User:
     def calculate_weight_based_macros(self) -> dict[str, float]:
         """Return daily macro targets based on body weight.
 
-        Protein is set per kg of body weight and fat as a share of target
-        calories. Carbs fill the remaining calories.
+        Protein is determined per kilogram of body weight, fat is
+        allocated a percentage of target calories, and carbohydrates
+        fill the remaining calories.
 
         Returns:
-            Dict with 'carbs', 'fat', and 'protein' in grams per day.
+            Dictionary mapping macronutrient names to grams per day.
 
         Raises:
-            ValueError: If protein and fat alone exceed the calorie target.
+            ValueError: If the calorie target is invalid or the
+                combined protein and fat requirements exceed the
+                daily calorie target.
         """
         target_calories = self.calculate_target_calories()
         fat = target_calories * FAT_PERCENTAGE / CALORIES_PER_GRAM["fat"]
