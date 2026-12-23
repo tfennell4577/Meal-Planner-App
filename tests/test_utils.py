@@ -83,7 +83,7 @@ def test_pounds_to_kg(weight_lb: int | float, expected: float) -> None:
         {"carbs": True}
     ]
 )
-def test_invalid_macro_amounts(macros: dict[str, float | str | None]) -> None:
+def test_invalid_macro_amounts(macros: dict[str, float | str | None | bool]) -> None:
     """Verify that invalid macronutrient amounts are rejected.
 
     Args:
